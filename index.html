@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="AI Super Resolution Studio — portrait-focused photo upscaling through public Hugging Face AI endpoints.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>AI Super Resolution Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c30;--panel2:#1b2740;--line:#2a3855;--txt:#f5f7ff;--muted:#a9b6ce;--accent:#8b9cff;--good:#70dfb2;--warn:#ffd27a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#29365e 0,transparent 38%),var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:780px;margin:auto;padding:20px 16px 40px}.top{display:flex;align-items:center;gap:12px;margin:8px 0 24px}.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#91a5ff,#6de0c0);display:grid;place-items:center;color:#111827;font-size:24px;font-weight:900}.brand{font-size:18px;font-weight:800;letter-spacing:.2px}.sub{color:var(--muted);font-size:12px;margin-top:2px}
+h1{font-size:clamp(28px,7vw,42px);line-height:1.05;margin:0 0 10px;letter-spacing:-1.2px}.lead{color:var(--muted);line-height:1.5;margin:0 0 20px}.pill{display:inline-flex;border:1px solid #36564f;color:var(--good);background:#102a29;border-radius:99px;padding:6px 10px;font-size:11px;font-weight:700;letter-spacing:.5px;margin-bottom:12px}
+.card{background:linear-gradient(180deg,#172139,#111a2d);border:1px solid var(--line);border-radius:20px;padding:17px;margin:14px 0;box-shadow:0 12px 35px #0003}.card h2{font-size:16px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}button,a.btn{border:0;border-radius:13px;padding:14px 12px;font-weight:750;font-size:14px;text-decoration:none;text-align:center;cursor:pointer;display:block}.primary{background:linear-gradient(135deg,#9caeff,#78e2c2);color:#0b1322}.secondary{background:#263553;color:var(--txt);border:1px solid #3b4b6b}
+label{display:block;font-size:13px;color:#dce4f5;font-weight:650;margin:12px 0 7px}select,input[type=text]{width:100%;background:#0d1528;border:1px solid var(--line);color:var(--txt);padding:12px;border-radius:11px;font:inherit}
+.drop{border:1.5px dashed #53668f;border-radius:16px;padding:22px 14px;text-align:center;background:#0e172b;cursor:pointer}.drop strong{display:block;margin:6px}.drop small{color:var(--muted)}.preview{width:100%;max-height:300px;object-fit:contain;border-radius:12px;margin-top:12px;display:none;background:#080d18}
+.note{border-left:3px solid var(--warn);padding:10px 12px;background:#33281755;border-radius:0 10px 10px 0;color:#f4dfb7;font-size:12px;line-height:1.5;margin-top:12px}
+.steps{display:grid;gap:12px}.step{display:flex;gap:11px;align-items:flex-start}.num{flex:0 0 26px;height:26px;border-radius:9px;background:#29375a;display:grid;place-items:center;color:#c6d0ff;font-weight:800;font-size:12px}.step b{display:block;font-size:13px;margin-bottom:3px}.step span{color:var(--muted);font-size:12px;line-height:1.4}
+.model{width:100%;height:620px;border:1px solid var(--line);border-radius:15px;background:#0d1528}.tiny{font-size:11px;color:#8291ac;line-height:1.5}.footer{padding:18px 4px;color:#7f8da7;font-size:11px;text-align:center}
+@media(max-width:420px){.actions{grid-template-columns:1fr}.model{height:680px}.wrap{padding:16px 12px 32px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="logo">✦</div><div><div class="brand">AI SUPER RESOLUTION STUDIO</div><div class="sub">Portrait-first photo enhancement • Android-ready</div></div></header>
+<div class="pill">PUBLIC AI MODEL • NO APP SUBSCRIPTION</div>
+<h1>Make every detail<br>count.</h1>
+<p class="lead">A simple mobile studio for enlarging portraits and restoring photo clarity. Runs through a public Hugging Face model endpoint; queues and availability depend on the provider.</p>
+
+<section class="card">
+<h2>01 · Choose your photo</h2>
+<label class="drop" for="photo"><span style="font-size:28px">＋</span><strong id="fileLabel">Tap to select a portrait</strong><small>JPG, PNG or WEBP · Use the original, highest-quality file</small></label>
+<input id="photo" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+<img id="preview" class="preview" alt="Selected photo preview">
+<p class="muted" id="fileInfo">Your photo preview stays in this page until you upload it to the AI model.</p>
+<div class="note">Privacy: when you submit a photo to the public cloud model below, the image is sent to that third-party service. Avoid uploading confidential client photos without the client's permission.</div>
+</section>
+
+<section class="card">
+<h2>02 · Portrait settings</h2>
+<label for="scale">Upscale target</label>
+<select id="scale"><option value="2">2× · Safer for faces and large originals</option><option value="4" selected>4× · Recommended starting point</option></select>
+<label for="goal">Enhancement priority</label>
+<select id="goal"><option>Natural portrait detail</option><option>Faithful enlargement (minimal changes)</option><option>Old photo clarity</option></select>
+<p class="muted">This public Real-ESRGAN model is a general super-resolution model, not a guaranteed identity-preserving face reconstruction model. It can invent plausible texture. Compare the result carefully against the original.</p>
+<div class="actions">
+<a class="btn primary" id="launch" href="https://huggingface.co/spaces/Nick088/Real-ESRGAN_Pytorch" target="_blank" rel="noopener">Open cloud upscaler ↗</a>
+<button class="secondary" id="copy">Copy model link</button>
+</div>
+</section>
+
+<section class="card">
+<h2>03 · Run the cloud model</h2>
+<div class="steps">
+<div class="step"><div class="num">1</div><div><b>Open the public AI model</b><span>Tap “Open cloud upscaler”. It opens the model in a new tab.</span></div></div>
+<div class="step"><div class="num">2</div><div><b>Upload the same original photo</b><span>In the model page, select your photo and choose 2× or 4× if offered.</span></div></div>
+<div class="step"><div class="num">3</div><div><b>Wait for the queue and download</b><span>When processing finishes, save the result to your Android device.</span></div></div>
+</div>
+<p class="tiny" style="margin-top:14px">Model: Nick088/Real-ESRGAN_Pytorch on Hugging Face Spaces. The model's public API is documented as a Gradio endpoint, but its exact input schema and live availability can change. This app deliberately opens the verified model UI rather than pretending an untested upload integration works.</p>
+</section>
+
+<section class="card">
+<h2>Identity-preservation checklist</h2>
+<p class="muted">For paid client portraits, use these checks before delivering:</p>
+<div class="steps">
+<div class="step"><div class="num">✓</div><div><b>Compare facial landmarks</b><span>Check eye spacing, nose shape, mouth, jawline and expression.</span></div></div>
+<div class="step"><div class="num">✓</div><div><b>Watch for invented details</b><span>Inspect skin pores, teeth, eyelashes and hairline at 100% zoom.</span></div></div>
+<div class="step"><div class="num">✓</div><div><b>Keep the original</b><span>Never overwrite the source. If identity shifts, use a more faithful restoration workflow.</span></div></div>
+</div>
+<div class="note">Important: “8K” describes pixel dimensions, not guaranteed real detail. Upscaling cannot recover information that was never captured. For strict face identity preservation, avoid strong generative face restoration unless you can verify likeness.</div>
+</section>
+
+<section class="card">
+<h2>Provider & limitations</h2>
+<p class="muted">Free public endpoints may sleep, become busy, change their limits, or be taken offline. There is no guaranteed free quota or service-level promise. This starter app does not collect payments or ask for an API key.</p>
+<p class="tiny">Public model page: <a style="color:#aebdff" href="https://huggingface.co/spaces/Nick088/Real-ESRGAN_Pytorch" target="_blank" rel="noopener">Hugging Face · Real-ESRGAN Pytorch</a><br>API guide: <a style="color:#aebdff" href="https://huggingface.co/docs/hub/spaces-api-endpoints" target="_blank" rel="noopener">Spaces API endpoints</a></p>
+</section>
+<div class="footer">AI Super Resolution Studio · Unofficial community-powered interface · No affiliation with Hugging Face or the model authors.</div>
+</div>
+<script>
+const photo=document.getElementById('photo'), preview=document.getElementById('preview'), label=document.getElementById('fileLabel'), info=document.getElementById('fileInfo');
+photo.addEventListener('change',()=>{
+ const f=photo.files&&photo.files[0]; if(!f)return;
+ if(!/^image\/(jpeg|png|webp)$/.test(f.type)){alert('Please choose a JPG, PNG or WEBP image.');photo.value='';return;}
+ label.textContent=f.name; info.textContent=(f.size/1024/1024).toFixed(2)+' MB · '+f.type;
+ preview.src=URL.createObjectURL(f); preview.style.display='block';
+});
+document.getElementById('copy').addEventListener('click',async()=>{
+ const url='https://huggingface.co/spaces/Nick088/Real-ESRGAN_Pytorch';
+ try{await navigator.clipboard.writeText(url);alert('Model link copied.');}catch(e){prompt('Copy this model link:',url);}
+});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
